@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick-Commerce Quote Calculator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind Config for Custom Fonts & Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        slate: {
+                            850: '#151e2e',
+                            950: '#0b1120',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            background: #e2e8f0;
+            height: 0.5rem;
+            border-radius: 9999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -0.375rem;
+            background-color: #4f46e5;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 9999px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type=range]::-moz-range-track {
+            background: #e2e8f0;
+            height: 0.5rem;
+            border-radius: 9999px;
+        }
+        input[type=range]::-moz-range-thumb {
+            background-color: #4f46e5;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 9999px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+        }
+
+        /* Toggle Switch Animation */
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4f46e5;
+        }
+        .toggle-checkbox:checked + .toggle-label .toggle-dot {
+            transform: translate(1.375rem, 0.125rem);
+        }
+
+        /* Smooth transitions */
+        .transition-width {
+            transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Print Styles for Clean PDF Export */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-full {
+                width: 100% !important;
+                max-width: 100% !important;
+                position: static !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            .print-grid {
+                display: block !important;
+            }
+            .print-break-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+            <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toastMessage">Quote summary copied to clipboard!</span>
+        </div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Branding & Editable Inputs -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-500/20 shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">Quick-Commerce Quote Calculator</h1>
+                            <p class="text-xs text-slate-500 font-medium">Blinkit-Style Hyperlocal Platform Estimator</p>
+                        </div>
+                    </div>
+
+                    <div class="hidden sm:block h-8 w-px bg-slate-200"></div>
+
+                    <!-- Editable Agency / Client Names -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center bg-slate-100 rounded-lg px-2.5 py-1.5 border border-slate-200 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 transition">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-2">Agency</span>
+                            <input id="agencyName" type="text" value="Apex Digital Studio" placeholder="Your Agency"
+                                class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 outline-none w-36 sm:w-40" />
+                        </div>
+                        <div class="flex items-center bg-slate-100 rounded-lg px-2.5 py-1.5 border border-slate-200 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 transition">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-2">Client</span>
+                            <input id="clientName" type="text" value="FreshRush Retail" placeholder="Client Name"
+                                class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 outline-none w-36 sm:w-40" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Currency Switcher -->
+                <div class="flex items-center justify-between sm:justify-end gap-3 no-print">
+                    <span class="text-xs font-medium text-slate-500">Currency</span>
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <button id="btnINR" onclick="setCurrency('INR')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-brand-600 shadow-sm">
+                            INR (₹)
+                        </button>
+                        <button id="btnUSD" onclick="setCurrency('USD')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                            USD ($)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Preset Tier Buttons -->
+        <section class="mb-8 no-print">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Quick Preset Tiers</h2>
+                <span class="text-xs text-slate-400">Click to auto-configure scope &amp; toggles</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <button onclick="applyPreset('basic')" id="preset-basic" class="preset-btn text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-brand-400 hover:shadow-md transition group">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-sm font-bold text-slate-900 group-hover:text-brand-600">Basic / Single-Store</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    </div>
+                    <p class="text-xs font-semibold text-brand-600 mb-1" data-preset-range="basic">~₹3L – ₹12L</p>
+                    <p class="text-[11px] text-slate-500">1 dark store, Customer &amp; Admin apps, core checkout</p>
+                </button>
+
+                <button onclick="applyPreset('growth')" id="preset-growth" class="preset-btn text-left p-4 rounded-2xl bg-white border-2 border-brand-500 shadow-md ring-2 ring-brand-100 transition group">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-sm font-bold text-slate-900 group-hover:text-brand-600">Growth MVP</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>
+                    </div>
+                    <p class="text-xs font-semibold text-brand-600 mb-1" data-preset-range="growth">~₹12L – ₹25L</p>
+                    <p class="text-[11px] text-slate-500">Up to 3 stores, Customer + Picker + Rider + OTP</p>
+                </button>
+
+                <button onclick="applyPreset('multistore')" id="preset-multistore" class="preset-btn text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-brand-400 hover:shadow-md transition group">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-sm font-bold text-slate-900 group-hover:text-brand-600">Multi-Store</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    </div>
+                    <p class="text-xs font-semibold text-brand-600 mb-1" data-preset-range="multistore">~₹25L – ₹50L</p>
+                    <p class="text-[11px] text-slate-500">8 stores, H3 Dispatch, POS Sync &amp; Surge Pricing</p>
+                </button>
+
+                <button onclick="applyPreset('enterprise')" id="preset-enterprise" class="preset-btn text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-brand-400 hover:shadow-md transition group">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-sm font-bold text-slate-900 group-hover:text-brand-600">Enterprise Scale</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                    </div>
+                    <p class="text-xs font-semibold text-brand-600 mb-1" data-preset-range="enterprise">~₹50L – ₹1.2Cr+</p>
+                    <p class="text-[11px] text-slate-500">20 hubs, Sharding, Kafka, Retail Media Ads &amp; SLA</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- Two-Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start print-grid">
+
+            <!-- LEFT COLUMN: Configuration Panel -->
+            <div class="lg:col-span-7 xl:col-span-8 space-y-6">
+
+                <!-- 1. Dark Stores / Hubs Slider -->
+                <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm print-break-avoid">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                </svg>
+                                Dark Stores / Micro-Fulfillment Hubs
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Additional hubs scale database partitioning, multi-store QA &amp; load testing.</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-brand-50 text-brand-700 px-3.5 py-1.5 rounded-xl border border-brand-100 self-start">
+                            <span id="darkStoreCount" class="text-lg font-extrabold">2</span>
+                            <span class="text-xs font-semibold uppercase tracking-wide">Hubs</span>
+                        </div>
+                    </div>
+
+                    <div class="no-print">
+                        <input id="darkStoreSlider" type="range" min="1" max="3000" value="2" class="w-full" oninput="manualChange()" />
+                        <div class="flex justify-between text-[11px] font-medium text-slate-400 mt-2">
+                                <span>1 Hub</span>
+                                <span>3,000 Hubs (Pan-India)</span>
+                            </div>
+                            <label class="flex items-center gap-2 mt-3 text-xs font-medium text-slate-600">Exact number of hubs
+                                <input id="hubInput" type="number" min="1" max="3000" value="2" class="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold"
+                                    onchange="$('darkStoreSlider').value = Math.round(Number(this.value)) || 1; manualChange()">
+                            </label>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-slate-500">Scaling &amp; Architecture Overhead</span>
+                        <span id="scaleCostDisplay" class="font-bold text-slate-800">₹50,000 (+0.5 wk)</span>
+                    </div>
+                </section>
+
+                <!-- 2. Core App Suite -->
+                <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm print-break-avoid">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Core App Suite</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">The foundational applications powering the customer-to-doorstep loop.</p>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg" id="coreCountBadge">5 Selected</span>
+                    </div>
+                    <div id="coreAppsContainer" class="divide-y divide-slate-100"></div>
+                </section>
+
+                <!-- 3. Add-On Integrations & Features -->
+                <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm print-break-avoid">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Add-On Integrations &amp; Growth Features</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">High-impact logistics, monetization, and infrastructure modules.</p>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg" id="addonCountBadge">1 Selected</span>
+                    </div>
+                    <div id="addonsContainer" class="divide-y divide-slate-100"></div>
+                </section>
+
+                <!-- 4. AMC & Complexity Settings -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 print-break-avoid">
+                    <!-- AMC Retainer Card -->
+                    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">AMC &amp; Maintenance</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Post-launch bug fixes, monitoring &amp; OS updates.</p>
+                            </div>
+                            <div class="relative inline-block w-11 shrink-0 select-none no-print">
+                                <input type="checkbox" id="amcToggle" checked class="toggle-checkbox sr-only" onchange="updateState()" />
+                                <label for="amcToggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-200 cursor-pointer transition-colors duration-200">
+                                    <span class="toggle-dot block w-5 h-5 rounded-full bg-white shadow transform translate-x-0.5 translate-y-0.5 transition-transform duration-200"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="amcControls" class="mt-4 pt-3 border-t border-slate-100 space-y-3">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-medium text-slate-600">Annual Retainer Rate</span>
+                                <span id="amcRateLabel" class="font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md">15% / yr</span>
+                            </div>
+                            <input id="amcSlider" type="range" min="15" max="20" step="1" value="15" class="w-full no-print" oninput="updateState()" />
+                            <div class="flex justify-between text-xs text-slate-500 pt-1">
+                                <span>Annual: <strong id="amcAnnualInline" class="text-slate-800">₹0</strong></span>
+                                <span>Monthly: <strong id="amcMonthlyInline" class="text-slate-800">₹0</strong></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Complexity / Rush Multiplier -->
+                    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Delivery Pace &amp; SLA</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Adjust team velocity, priority staffing &amp; uptime guarantees.</p>
+                            <div class="mt-4">
+                                <label for="multiplierSelect" class="sr-only">Complexity Multiplier</label>
+                                <select id="multiplierSelect" onchange="updateState()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 transition">
+                                    <option value="1">Standard Pace (1.0x)</option>
+                                    <option value="1.25">Priority / Fast-Track (1.25x)</option>
+                                    <option value="1.4">Enterprise SLA &amp; Dedicated Pod (1.4x)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p id="multiplierNote" class="text-[11px] text-slate-500 mt-4 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                            Normal sprint cadence with standard QA &amp; business-hours support.
+                        </p>
+                    </section>
+                </div>
+
+                <!-- 5. Client-Paid Exclusions Notice -->
+                <section class="bg-amber-50/70 rounded-2xl border border-amber-200/80 p-5 print-break-avoid">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div>
+                            <h4 class="text-sm font-bold text-amber-900">Client-Paid Third-Party Exclusions</h4>
+                            <p class="text-xs text-amber-800/90 mt-1 mb-2">To keep estimates transparent, the following usage-based accounts are billed directly to the client:</p>
+                            <div class="grid grid-cols-2 gap-3 mb-3 text-xs font-medium text-amber-900">
+                                <label>Orders per hub / day<input id="ordersPerHub" type="number" min="0" value="100" oninput="updateState()" class="mt-1 w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-semibold"></label>
+                                <label>Average order value (₹)<input id="orderValue" type="number" min="0" value="400" oninput="updateState()" class="mt-1 w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-semibold"></label>
+                            </div>
+                            <div class="space-y-1.5 text-xs text-amber-900">
+                                <div class="flex justify-between gap-3"><span>Maps API</span><strong id="tpMaps" class="whitespace-nowrap"></strong></div><div class="flex justify-between gap-3"><span>Cloud hosting</span><strong id="tpHost" class="whitespace-nowrap"></strong></div><div class="flex justify-between gap-3"><span>SMS / WhatsApp OTP</span><strong id="tpSms" class="whitespace-nowrap"></strong></div><div class="flex justify-between gap-3"><span>Payment gateway</span><strong id="tpPay" class="whitespace-nowrap"></strong></div>
+                                <div class="flex justify-between gap-3 pt-2 border-t border-amber-300 text-sm font-bold"><span>Approx. monthly total</span><span id="tpTotal"></span></div>
+                                <div class="flex justify-between gap-3"><span>App stores: Apple (yearly) + Play (one-time)</span><strong id="tpStore" class="whitespace-nowrap"></strong></div>
+                            </div>
+                            <p id="tpNote" class="text-[11px] text-amber-800 mt-2"></p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT COLUMN: Sticky Live Estimate Summary Panel -->
+            <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 space-y-4 print-full print-break-avoid">
+                <div class="bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-800 overflow-hidden">
+                    <!-- Summary Header -->
+                    <div class="p-6 bg-gradient-to-br from-slate-900 via-slate-900 to-brand-900/60 border-b border-slate-800">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-300">Estimated Build Price</span>
+                            <span id="summaryTierBadge" class="text-[11px] font-semibold bg-white/10 text-white px-2.5 py-0.5 rounded-full border border-white/10">Growth MVP</span>
+                        </div>
+                        <div id="totalPriceDisplay" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">₹15,10,000</div>
+                        <div class="text-xs text-slate-300 mt-1.5 flex items-center justify-between">
+                            <span>Est. Range (±10%): <strong id="priceRangeDisplay" class="text-white">₹13.59L – ₹16.61L</strong></span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10">
+                            <div>
+                                <div class="text-[11px] text-slate-400 font-medium">Est. Timeline</div>
+                                <div id="timelineDisplay" class="text-sm font-bold text-white mt-0.5">20.5 wks (~4.7 mo)</div>
+                            </div>
+                            <div id="summaryAmcBlock">
+                                <div class="text-[11px] text-slate-400 font-medium">AMC Retainer</div>
+                                <div id="summaryAmcDisplay" class="text-sm font-bold text-emerald-400 mt-0.5">₹18,875 / mo</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category Breakdown Bar -->
+                    <div class="p-6 border-b border-slate-800">
+                        <div class="flex items-center justify-between text-xs font-semibold mb-2.5">
+                            <span class="text-slate-300">Cost Breakdown</span>
+                            <span id="summaryMultiplierTag" class="text-brand-300">1.0x Pace</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden flex">
+                            <div id="barDiscovery" class="h-full bg-sky-400 transition-width" style="width: 10%"></div>
+                            <div id="barCore" class="h-full bg-brand-500 transition-width" style="width: 75%"></div>
+                            <div id="barAddons" class="h-full bg-emerald-400 transition-width" style="width: 10%"></div>
+                            <div id="barScale" class="h-full bg-amber-400 transition-width" style="width: 5%"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-y-2 gap-x-4 mt-3.5 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-1.5 text-slate-400"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Discovery</span>
+                                <span id="catDiscovery" class="font-semibold text-slate-200">₹1.5L</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-1.5 text-slate-400"><span class="w-2 h-2 rounded-full bg-brand-500"></span>Core Apps</span>
+                                <span id="catCore" class="font-semibold text-slate-200">₹12.5L</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-1.5 text-slate-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Add-Ons</span>
+                                <span id="catAddons" class="font-semibold text-slate-200">₹0.6L</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-1.5 text-slate-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Store Scale</span>
+                                <span id="catScale" class="font-semibold text-slate-200">₹0.5L</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Milestone Payment Breakdown -->
+                    <div class="p-6 border-b border-slate-800">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Milestone Payment Schedule</h4>
+                        <div class="space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-300">1. Upfront / Kickoff (30%)</span>
+                                <span id="milestone1" class="font-bold text-white">₹4,53,000</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-300">2. UI &amp; Backend Alpha (25%)</span>
+                                <span id="milestone2" class="font-bold text-white">₹3,77,500</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-300">3. Beta Testing &amp; QA (25%)</span>
+                                <span id="milestone3" class="font-bold text-white">₹3,77,500</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-300">4. Go-Live Deployment (20%)</span>
+                                <span id="milestone4" class="font-bold text-white">₹3,02,000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="p-5 bg-slate-950/60 space-y-2.5 no-print">
+                        <button onclick="copyQuoteSummary()" class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-600/20 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            Copy Client Quote Summary
+                        </button>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="window.print()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 border border-slate-700 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                                </svg>
+                                Print / PDF
+                            </button>
+                            <button onclick="resetCalculator()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 border border-slate-700 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.3-2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        // ===== PRICING: edit these to match your own rates (amounts in INR) =====
+        const USD_RATE = 92.7;            // INR per 1 USD (late Dec 2026)
+        const DISCOVERY = { price: 150000, weeks: 2 };
+        // Cost per extra hub falls as the network grows: [up to this many hubs, price per hub]
+        const HUB_TIERS = [[20, 50000], [100, 15000], [500, 5000], [3000, 2000]];
+        function hubScale(hubs) {
+            let price = 0, done = 1;
+            HUB_TIERS.forEach(([upTo, rate]) => {
+                price += Math.max(0, Math.min(hubs, upTo) - done) * rate;
+                done = upTo;
+            });
+            // 0.5 week per hub up to 20 hubs, then much slower
+            const weeks = (Math.min(hubs, 20) - 1) * 0.5 + (hubs > 20 ? 6 * Math.log10(hubs / 20) : 0);
+            return { price, weeks };
+        }
+
+        const CORE_APPS = [
+            { id: 'customer', name: 'Customer App (iOS & Android)', desc: 'Catalog, cart, checkout and order tracking', price: 400000, weeks: 6 },
+            { id: 'admin',    name: 'Admin Dashboard',              desc: 'Products, inventory, orders and reports',    price: 250000, weeks: 3 },
+            { id: 'picker',   name: 'Picker App',                   desc: 'Dark-store picking and packing',             price: 150000, weeks: 2 },
+            { id: 'rider',    name: 'Rider App',                    desc: 'Delivery assignment and navigation',         price: 200000, weeks: 3 },
+            { id: 'backend',  name: 'Backend & APIs',               desc: 'Database, business logic and payments',      price: 250000, weeks: 3 }
+        ];
+        const ADDONS = [
+            { id: 'otp',      name: 'OTP Login & Delivery Verification', desc: 'SMS / WhatsApp OTP',          price: 60000,  weeks: 1 },
+            { id: 'tracking', name: 'Live Rider Tracking',               desc: 'Real-time map and ETA',       price: 200000, weeks: 2 },
+            { id: 'wallet',   name: 'Wallet, Coupons & Loyalty',         desc: 'Offers and repeat orders',    price: 150000, weeks: 1.5 },
+            { id: 'dispatch', name: 'H3 Smart Dispatch',                 desc: 'Zone-based rider allocation', price: 400000, weeks: 3 },
+            { id: 'pos',      name: 'POS / ERP Sync',                    desc: 'Store stock synchronisation', price: 300000, weeks: 2 },
+            { id: 'surge',    name: 'Surge Pricing Engine',              desc: 'Demand-based delivery fees',  price: 200000, weeks: 1.5 },
+            { id: 'sharding', name: 'Database Sharding',                 desc: 'Split data for high volume',  price: 450000, weeks: 3 },
+            { id: 'kafka',    name: 'Kafka Event Streaming',             desc: 'High-throughput order events',price: 500000, weeks: 3 },
+            { id: 'ads',      name: 'Retail Media Ads',                  desc: 'Sponsored product listings',  price: 600000, weeks: 4 }
+        ];
+        const PACES = {
+            '1':    { time: 1,   note: 'Normal sprint cadence with standard QA & business-hours support.' },
+            '1.25': { time: 0.8, note: 'Extra developers for a faster launch (about 20% shorter timeline).' },
+            '1.4':  { time: 1,   note: 'Dedicated team with priority support and uptime SLA.' }
+        };
+        const PRESETS = {
+            basic:      { name: 'Basic / Single-Store', hubs: 1,  pace: '1',   core: ['customer','admin','backend'], addons: [], range: [300000, 1200000] },
+            growth:     { name: 'Growth MVP',           hubs: 2,  pace: '1',   core: CORE_APPS.map(x => x.id), addons: ['otp'], range: [1200000, 2500000] },
+            multistore: { name: 'Multi-Store',          hubs: 8,  pace: '1',   core: CORE_APPS.map(x => x.id), addons: ['otp','dispatch','pos','surge'], range: [2500000, 5000000] },
+            enterprise: { name: 'Enterprise Scale',     hubs: 20, pace: '1.4', core: CORE_APPS.map(x => x.id), addons: ADDONS.map(x => x.id), range: [5000000, 12000000] }
+        };
+
+        let currency = 'INR';
+        let activePreset = 'growth';
+        let quote = {};
+
+        const $ = id => document.getElementById(id);
+
+        // ===== Formatting =====
+        function money(inr) {
+            return currency === 'USD'
+                ? '$' + Math.round(inr / USD_RATE).toLocaleString('en-US')
+                : '₹' + Math.round(inr).toLocaleString('en-IN');
+        }
+        function short(inr) {
+            if (currency === 'USD') {
+                const v = inr / USD_RATE;
+                return v >= 1000 ? '$' + +(v / 1000).toFixed(1) + 'K' : '$' + Math.round(v);
+            }
+            if (inr >= 10000000) return '₹' + +(inr / 10000000).toFixed(2) + 'Cr';
+            return '₹' + +(inr / 100000).toFixed(2) + 'L';
+        }
+
+        // ===== Build the toggle rows =====
+        function renderList(containerId, items, type) {
+            $(containerId).innerHTML = items.map(x => `
+                <label class="flex items-center justify-between gap-3 py-3 cursor-pointer">
+                    <span class="flex items-center gap-3">
+                        <input type="checkbox" id="${type}-${x.id}" class="w-4 h-4 accent-indigo-600 shrink-0" onchange="manualChange()">
+                        <span>
+                            <span class="block text-sm font-semibold text-slate-800">${x.name}</span>
+                            <span class="block text-xs text-slate-500">${x.desc}</span>
+                        </span>
+                    </span>
+                    <span class="text-sm font-bold text-slate-700 whitespace-nowrap" data-price="${x.price}"></span>
+                </label>`).join('');
+        }
+
+        // ===== Client-paid third-party estimates: rough assumptions, edit as needed =====
+        const TP = {
+            mapsPerOrder: 1, mapsPerOrderTracking: 2.5,
+            hostBase: 8000, hostPerHub: 2500, hostKafka: 25000, hostSharding: 20000,
+            smsPerOrder: 0.25,
+            onlineShare: 0.5, gatewayRate: 0.0236   // 2% + GST on online payments
+        };
+
+        function thirdParty(hubs, ids) {
+            const perDay = Math.max(0, Number($('ordersPerHub').value) || 0);
+            const value = Math.max(0, Number($('orderValue').value) || 0);
+            const orders = hubs * perDay * 30;
+            const maps = orders * (ids.includes('tracking') ? TP.mapsPerOrderTracking : TP.mapsPerOrder);
+            const host = TP.hostBase + hubs * TP.hostPerHub + (ids.includes('kafka') ? TP.hostKafka : 0) + (ids.includes('sharding') ? TP.hostSharding : 0);
+            const sms = ids.includes('otp') ? orders * TP.smsPerOrder : 0;
+            const pay = orders * value * TP.onlineShare * TP.gatewayRate;
+            return { orders, maps, host, sms, pay, total: maps + host + sms + pay, store: (99 + 25) * USD_RATE };
+        }
+
+        // ===== Main calculation =====
+        function updateState() {
+            const hubs = Number($('darkStoreSlider').value);
+            const paceKey = $('multiplierSelect').value;
+            const multiplier = Number(paceKey);
+            const core = CORE_APPS.filter(x => $('core-' + x.id).checked);
+            const addons = ADDONS.filter(x => $('addon-' + x.id).checked);
+            const sum = (list, key) => list.reduce((t, x) => t + x[key], 0);
+
+            const parts = {
+                Discovery: DISCOVERY.price,
+                Core: sum(core, 'price'),
+                Addons: sum(addons, 'price'),
+                Scale: hubScale(hubs).price
+            };
+            const base = Object.values(parts).reduce((a, b) => a + b, 0);
+            const total = base * multiplier;
+            const weeks = (DISCOVERY.weeks + sum(core, 'weeks') + sum(addons, 'weeks') + hubScale(hubs).weeks) * PACES[paceKey].time;
+
+            const amcOn = $('amcToggle').checked;
+            const amcRate = Number($('amcSlider').value);
+            const amcAnnual = amcOn ? total * amcRate / 100 : 0;
+
+            $('darkStoreCount').textContent = hubs.toLocaleString('en-IN');
+            $('hubInput').value = hubs;
+            $('scaleCostDisplay').textContent = `${money(parts.Scale)} (+${+hubScale(hubs).weeks.toFixed(1)} wk)`;
+            $('coreCountBadge').textContent = core.length + ' Selected';
+            $('addonCountBadge').textContent = addons.length + ' Selected';
+            document.querySelectorAll('[data-price]').forEach(el => el.textContent = money(Number(el.dataset.price)));
+
+            $('totalPriceDisplay').textContent = money(total);
+            $('priceRangeDisplay').textContent = `${short(total * 0.9)} – ${short(total * 1.1)}`;
+            $('timelineDisplay').textContent = `${+weeks.toFixed(1)} wks (~${(weeks / 4.345).toFixed(1)} mo)`;
+            $('multiplierNote').textContent = PACES[paceKey].note;
+            $('summaryMultiplierTag').textContent = (multiplier === 1 ? '1.0' : multiplier) + 'x Pace';
+
+            // Breakdown includes the pace multiplier, so it adds up to the total
+            Object.entries(parts).forEach(([key, value]) => {
+                $('bar' + key).style.width = (value / base * 100) + '%';
+                $('cat' + key).textContent = short(value * multiplier);
+            });
+
+            $('amcControls').classList.toggle('hidden', !amcOn);
+            $('summaryAmcBlock').classList.toggle('hidden', !amcOn);
+            $('amcRateLabel').textContent = amcRate + '% / yr';
+            $('amcAnnualInline').textContent = money(amcAnnual);
+            $('amcMonthlyInline').textContent = money(amcAnnual / 12);
+            $('summaryAmcDisplay').textContent = money(amcAnnual / 12) + ' / mo';
+
+            const milestones = [0.30, 0.25, 0.25, 0.20].map(p => total * p);
+            milestones.forEach((v, i) => $('milestone' + (i + 1)).textContent = money(v));
+
+            const tier = activePreset ? PRESETS[activePreset].name : 'Custom Scope';
+            $('summaryTierBadge').textContent = tier;
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                const on = btn.id === 'preset-' + activePreset;
+                ['border-brand-500','shadow-md','ring-2','ring-brand-100'].forEach(c => btn.classList.toggle(c, on));
+                btn.classList.toggle('border-slate-200', !on);
+            });
+            document.querySelectorAll('[data-preset-range]').forEach(el => {
+                const key = el.dataset.presetRange;
+                const [lo, hi] = PRESETS[key].range;
+                el.textContent = `~${short(lo)} – ${short(hi)}${key === 'enterprise' ? '+' : ''}`;
+            });
+
+            const tp = thirdParty(hubs, addons.map(x => x.id));
+            ['maps','host','sms','pay','total'].forEach(k => $('tp' + k[0].toUpperCase() + k.slice(1)).textContent = money(tp[k]) + ' / mo');
+            $('tpStore').textContent = money(tp.store);
+            $('tpNote').textContent = `Based on ${tp.orders.toLocaleString('en-IN')} orders a month, with 50% of order value paid through the gateway. Actual bills vary by provider and usage.`;
+
+            quote = { tp, tier, hubs, core, addons, total, weeks, amcOn, amcRate, amcAnnual, milestones };
+        }
+
+        function manualChange() {
+            activePreset = null;
+            updateState();
+        }
+
+        function applyPreset(key) {
+            const p = PRESETS[key];
+            activePreset = key;
+            $('darkStoreSlider').value = p.hubs;
+            $('multiplierSelect').value = p.pace;
+            CORE_APPS.forEach(x => $('core-' + x.id).checked = p.core.includes(x.id));
+            ADDONS.forEach(x => $('addon-' + x.id).checked = p.addons.includes(x.id));
+            updateState();
+        }
+
+        function setCurrency(c) {
+            currency = c;
+            ['INR', 'USD'].forEach(k => {
+                const btn = $('btn' + k), on = k === c;
+                ['bg-white','text-brand-600','shadow-sm'].forEach(x => btn.classList.toggle(x, on));
+                ['text-slate-600','hover:text-slate-900'].forEach(x => btn.classList.toggle(x, !on));
+            });
+            updateState();
+        }
+
+        function resetCalculator() {
+            $('agencyName').value = $('agencyName').defaultValue;
+            $('clientName').value = $('clientName').defaultValue;
+            $('amcToggle').checked = true;
+            $('amcSlider').value = 15;
+            $('ordersPerHub').value = 100;
+            $('orderValue').value = 400;
+            setCurrency('INR');
+            applyPreset('growth');
+            showToast('Calculator reset');
+        }
+
+        let toastTimer;
+        function showToast(message) {
+            $('toastMessage').textContent = message;
+            $('toast').classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => $('toast').classList.add('translate-y-20', 'opacity-0'), 2500);
+        }
+
+        function copyQuoteSummary() {
+            const q = quote;
+            const text = [
+                `Quote from ${$('agencyName').value || 'Your Agency'} for ${$('clientName').value || 'Client'}`,
+                `Tier: ${q.tier} | Hubs: ${q.hubs}`,
+                `Core apps: ${q.core.map(x => x.name).join(', ') || 'None'}`,
+                `Add-ons: ${q.addons.map(x => x.name).join(', ') || 'None'}`,
+                `Estimated price: ${money(q.total)} (±10%)`,
+                `Timeline: ${+q.weeks.toFixed(1)} weeks`,
+                q.amcOn ? `AMC: ${money(q.amcAnnual)} / year (${q.amcRate}%)` : 'AMC: Not included',
+                `Payments: ${q.milestones.map((v, i) => `M${i + 1} ${money(v)}`).join(', ')}`,
+                `Client-paid third-party costs (approx., not in the price above): ${money(q.tp.total)} / month for ${q.tp.orders.toLocaleString('en-IN')} orders; app stores ${money(q.tp.store)} (Apple yearly, Play one-time)`
+            ].join('\n');
+
+            const fallback = () => {
+                const area = document.createElement('textarea');
+                area.value = text;
+                document.body.appendChild(area);
+                area.select();
+                const ok = document.execCommand('copy');
+                area.remove();
+                showToast(ok ? 'Quote summary copied to clipboard!' : 'Copy failed. Please try another browser.');
+            };
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => showToast('Quote summary copied to clipboard!'), fallback);
+            } else {
+                fallback();
+            }
+        }
+
+        renderList('coreAppsContainer', CORE_APPS, 'core');
+        renderList('addonsContainer', ADDONS, 'addon');
+        applyPreset('growth');
+    </script>
+</body>
+</html>
